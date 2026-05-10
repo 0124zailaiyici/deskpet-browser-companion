@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DeskPet Browser Use</title>
+    <style>
+      :root {
+        font-family: "Trebuchet MS", "Microsoft YaHei", sans-serif;
+        color: #273041;
+        background:
+          radial-gradient(circle at 12% 18%, rgba(255, 201, 176, 0.28), transparent 24%),
+          radial-gradient(circle at 82% 24%, rgba(157, 219, 204, 0.22), transparent 26%),
+          linear-gradient(180deg, #fbfffc 0%, #edf7f4 100%);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 48px 28px 64px;
+      }
+
+      main {
+        max-width: 980px;
+      }
+
+      h1 {
+        margin: 0 0 14px;
+        font-size: 2.5rem;
+        line-height: 1.08;
+      }
+
+      p {
+        max-width: 760px;
+        margin: 0 0 16px;
+        color: #526173;
+        line-height: 1.75;
+      }
+
+      .grid {
+        display: grid;
+        gap: 18px;
+        margin-top: 28px;
+      }
+
+      .card {
+        padding: 20px;
+        border: 1px solid rgba(77, 132, 111, 0.16);
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.76);
+        box-shadow: 0 18px 44px rgba(64, 92, 80, 0.1);
+        backdrop-filter: blur(14px);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+
+      .card-title {
+        margin: 0;
+        color: #3d765f;
+        font-size: 1.15rem;
+        font-weight: 900;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+      }
+
+      .field--full {
+        grid-column: 1 / -1;
+      }
+
+      .label {
+        color: #486253;
+        font-weight: 800;
+      }
+
+      input,
+      select {
+        min-height: 42px;
+        border: 1px solid rgba(77, 132, 111, 0.22);
+        border-radius: 14px;
+        padding: 0 12px;
+        background: rgba(255, 255, 255, 0.86);
+        color: #273041;
+        font: inherit;
+        outline: none;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: rgba(77, 132, 111, 0.5);
+        box-shadow: 0 0 0 4px rgba(120, 205, 183, 0.16);
+      }
+
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .inline-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .button,
+      .copy-button,
+      .preset-button {
+        min-height: 38px;
+        border: 0;
+        border-radius: 999px;
+        padding: 0 16px;
+        background: #3d765f;
+        color: #fff;
+        font: inherit;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 12px 24px rgba(61, 118, 95, 0.22);
+      }
+
+      .button.secondary,
+      .copy-button.secondary,
+      .preset-button.secondary {
+        background: rgba(255, 255, 255, 0.78);
+        color: #3d765f;
+        box-shadow: inset 0 0 0 1px rgba(77, 132, 111, 0.2);
+      }
+
+      .preset-button.is-active {
+        background: #e4f3ed;
+        color: #315847;
+        box-shadow:
+          inset 0 0 0 1px rgba(77, 132, 111, 0.34),
+          0 10px 22px rgba(61, 118, 95, 0.12);
+      }
+
+      .button:focus-visible,
+      .copy-button:focus-visible,
+      .preset-button:focus-visible {
+        outline: 3px solid rgba(61, 118, 95, 0.26);
+        outline-offset: 3px;
+      }
+
+      code,
+      pre {
+        font-family: "Consolas", "SFMono-Regular", monospace;
+      }
+
+      pre {
+        margin: 0;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        border-radius: 18px;
+        padding: 14px;
+        background: rgba(31, 50, 45, 0.94);
+        color: #ecfff6;
+        line-height: 1.6;
+      }
+
+      .steps {
+        margin: 0;
+        padding-left: 20px;
+        color: #526173;
+        line-height: 1.8;
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        margin-top: 20px;
+        padding: 8px 12px;
+        border: 1px solid rgba(77, 132, 111, 0.18);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.72);
+        color: #42614f;
+        font-size: 0.92rem;
+      }
+
+      .status[data-state="error"] {
+        border-color: rgba(180, 73, 54, 0.28);
+        color: #a14232;
+        background: rgba(255, 245, 241, 0.82);
+      }
+
+      .muted {
+        color: #6b778a;
+        font-size: 0.95rem;
+      }
+
+      .mono-pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 34px;
+        max-width: 100%;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: rgba(61, 118, 95, 0.1);
+        color: #315847;
+        font-family: "Consolas", "SFMono-Regular", monospace;
+        font-size: 0.92rem;
+        word-break: break-all;
+      }
+
+      @media (max-width: 720px) {
+        body {
+          padding: 36px 18px 56px;
+        }
+
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>把团子带进浏览器</h1>
+      <p>
+        这个页面现在是浏览器专用配置台。你先选一个预设，再微调名字、主题、尺寸和开场白，然后复制脚本，或者直接导出成你自己的专属用户脚本。
+      </p>
+      <p>
+        本页会记住你上次的配置，所以后面基本打开就能直接继续。前提只有一个：本项目的静态服务要保持运行，比如现在的 <code>http://localhost:3000</code>。
+      </p>
+
+      <section class="grid">
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">先选个预设</h2>
+          </div>
+          <div class="inline-row">
+            <button class="preset-button secondary is-active" type="button" data-preset="work">工作版</button>
+            <button class="preset-button secondary" type="button" data-preset="chill">摸鱼版</button>
+            <button class="preset-button secondary" type="button" data-preset="soft">陪伴版</button>
+          </div>
+          <p class="muted" style="margin-top: 12px;">
+            预设只是起步，下面继续改，生成脚本会自动跟着变。
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">再配好你的团子</h2>
+          </div>
+          <div class="form-grid">
+            <label class="field">
+              <span class="label">名字</span>
+              <input id="pet-name" type="text" maxlength="6" value="小团" />
+            </label>
+            <label class="field">
+              <span class="label">尺寸</span>
+              <select id="pet-size">
+                <option value="compact" selected>compact 小挂件</option>
+                <option value="normal">normal 标准挂件</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="label">主题</span>
+              <select id="pet-theme">
+                <option value="mint" selected>mint 薄荷</option>
+                <option value="peach">peach 蜜桃</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="label">静音</span>
+              <select id="pet-muted">
+                <option value="false" selected>默认有声音</option>
+                <option value="true">默认静音</option>
+              </select>
+            </label>
+            <label class="field field--full">
+              <span class="label">开场白</span>
+              <input id="pet-message" type="text" maxlength="24" value="拖一拖我，继续陪你逛网页。" />
+            </label>
+          </div>
+          <div class="button-row" style="margin-top: 16px;">
+            <button id="preview-button" class="button" type="button">在当前页试一下</button>
+            <button id="remove-button" class="button secondary" type="button">移除当前页团子</button>
+            <button id="reset-button" class="button secondary" type="button">恢复当前预设</button>
+          </div>
+          <p class="muted" style="margin-top: 12px;">
+            注入到别的网站后，会按当前网站域名分别记住位置，不同网站互不影响。
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">方式 1：控制台一键注入</h2>
+            <button id="copy-console" class="copy-button secondary" type="button">复制代码</button>
+          </div>
+          <p>打开任意网页，按 F12 打开控制台，把下面这段粘进去回车，团子就会出现。</p>
+          <pre><code id="console-code"></code></pre>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">方式 2：做成书签按钮</h2>
+            <button id="copy-bookmarklet" class="copy-button secondary" type="button">复制书签脚本</button>
+          </div>
+          <p>把下面这段保存成浏览器书签地址，以后点一下就能在当前网页呼出团子，再点一下会收起。</p>
+          <pre><code id="bookmarklet-code"></code></pre>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">方式 3：导出你的专属用户脚本</h2>
+          </div>
+          <p>
+            如果你想长期自己用，直接导出成 `.user.js` 最省事。之后把它装进 Tampermonkey、ScriptCat 之类的扩展里，就能自动带着你当前这套配置运行。
+          </p>
+          <div class="button-row">
+            <button id="download-userscript" class="button" type="button">下载专属 .user.js</button>
+            <button id="copy-userscript" class="button secondary" type="button">复制专属脚本</button>
+          </div>
+          <pre style="margin-top: 14px;"><code id="userscript-code"></code></pre>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">导出当前配置</h2>
+          </div>
+          <p>
+            如果你已经配好了自己的团子，也可以直接导出成文件留着。以后就算不打开这个页面，也能拿文件里的内容继续用。
+          </p>
+          <div class="button-row">
+            <button id="download-bookmarklet" class="button" type="button">下载书签脚本 .txt</button>
+            <button id="download-console" class="button secondary" type="button">下载注入脚本 .js</button>
+            <button id="download-config" class="button secondary" type="button">下载配置 .json</button>
+          </div>
+          <p class="muted" style="margin-top: 12px;">
+            书签脚本适合直接粘到浏览器书签地址里，注入脚本适合自己存档，配置文件适合以后恢复当前设置。
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">书签怎么装</h2>
+          </div>
+          <div class="inline-row" style="margin-bottom: 14px;">
+            <span class="mono-pill" id="bookmark-name">推荐名称：团子出没</span>
+            <button id="copy-bookmark-name" class="copy-button secondary" type="button">复制名称</button>
+          </div>
+          <ol class="steps">
+            <li>先复制上面的“书签脚本”。</li>
+            <li>在浏览器书签栏新建一个书签，名称可以用“团子出没”。</li>
+            <li>把书签的网址改成刚复制的那一长串 `javascript:` 开头内容。</li>
+            <li>打开任意网页，点击这个书签，团子就会挂到当前页面右下角。</li>
+            <li>再次点击同一个书签，团子会收起；换到别的网站时会按域名单独记住位置。</li>
+          </ol>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">补充说明</h2>
+          </div>
+          <ol class="steps">
+            <li>脚本会从本地静态服务加载 `browser-loader.js`、样式和组件库产物。</li>
+            <li>如果网页本身有很严格的 CSP，外部脚本可能会被拦截，这属于浏览器安全限制。</li>
+            <li>现在生成的脚本会自动带上你的配置，不需要再手动设置 `window.__DESKPET_BROWSER_OPTIONS__`。</li>
+          </ol>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">常见失败</h2>
+            <button id="copy-loader-url" class="copy-button secondary" type="button">复制加载地址</button>
+          </div>
+          <div class="inline-row" style="margin-bottom: 14px;">
+            <span class="mono-pill" id="loader-url"></span>
+          </div>
+          <ol class="steps">
+            <li>点了书签没反应：先确认本地静态服务还开着，再刷新网页重试。</li>
+            <li>某些站点完全注不进去：通常是网站 CSP 太严，这类站点没法靠普通书签脚本处理。</li>
+            <li>团子被页面盖住：保持当前默认就行，注入模式已经把层级提到很高了。</li>
+            <li>想手动排查：先复制上面的加载地址，确认当前浏览器标签页能访问它。</li>
+          </ol>
+        </article>
+      </section>
+
+      <div id="status" class="status">正在生成浏览器注入代码...</div>
+    </main>
+
+    <script>
+      (function () {
+        var STORAGE_KEY = "deskpet-browser-use-config-v1";
+        var PRESETS = {
+          work: {
+            name: "小团",
+            size: "compact",
+            theme: "mint",
+            muted: true,
+            initialBubble: "安静陪你把事情做完。",
+          },
+          chill: {
+            name: "摸鱼团",
+            size: "compact",
+            theme: "peach",
+            muted: false,
+            initialBubble: "先歇一小会儿，再继续。",
+          },
+          soft: {
+            name: "团团",
+            size: "normal",
+            theme: "mint",
+            muted: false,
+            initialBubble: "我在这儿，慢慢来也行。",
+          },
+        };
+
+        var status = document.getElementById("status");
+        var consoleCode = document.getElementById("console-code");
+        var bookmarkletCode = document.getElementById("bookmarklet-code");
+        var userscriptCode = document.getElementById("userscript-code");
+        var copyConsole = document.getElementById("copy-console");
+        var copyBookmarklet = document.getElementById("copy-bookmarklet");
+        var copyUserscript = document.getElementById("copy-userscript");
+        var copyBookmarkName = document.getElementById("copy-bookmark-name");
+        var copyLoaderUrl = document.getElementById("copy-loader-url");
+        var previewButton = document.getElementById("preview-button");
+        var removeButton = document.getElementById("remove-button");
+        var resetButton = document.getElementById("reset-button");
+        var downloadBookmarkletButton = document.getElementById("download-bookmarklet");
+        var downloadConsoleButton = document.getElementById("download-console");
+        var downloadConfigButton = document.getElementById("download-config");
+        var downloadUserscriptButton = document.getElementById("download-userscript");
+        var bookmarkName = document.getElementById("bookmark-name");
+        var loaderUrlLabel = document.getElementById("loader-url");
+        var nameInput = document.getElementById("pet-name");
+        var sizeInput = document.getElementById("pet-size");
+        var themeInput = document.getElementById("pet-theme");
+        var mutedInput = document.getElementById("pet-muted");
+        var messageInput = document.getElementById("pet-message");
+        var presetButtons = Array.from(document.querySelectorAll("[data-preset]"));
+        var loaderUrl = new URL("./browser-loader.js", window.location.href).href;
+        var activePreset = "work";
+
+        function setStatus(message, state) {
+          status.textContent = message;
+          status.dataset.state = state || "ready";
+        }
+
+        function safeLoadSavedConfig() {
+          try {
+            var raw = window.localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+              return null;
+            }
+
+            var parsed = JSON.parse(raw);
+            return parsed && typeof parsed === "object" ? parsed : null;
+          } catch {
+            return null;
+          }
+        }
+
+        function safeSaveConfig(payload) {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          } catch {
+            // Ignore storage failures in restricted contexts.
+          }
+        }
+
+        function readOptions() {
+          return {
+            name: nameInput.value.trim() || "小团",
+            size: sizeInput.value,
+            theme: themeInput.value,
+            muted: mutedInput.value === "true",
+            initialBubble: messageInput.value.trim() || "拖一拖我，继续陪你逛网页。",
+          };
+        }
+
+        function writeOptions(options) {
+          nameInput.value = options.name || "小团";
+          sizeInput.value = options.size || "compact";
+          themeInput.value = options.theme || "mint";
+          mutedInput.value = String(Boolean(options.muted));
+          messageInput.value = options.initialBubble || "拖一拖我，继续陪你逛网页。";
+        }
+
+        function setActivePreset(nextPreset) {
+          activePreset = nextPreset;
+          presetButtons.forEach(function (button) {
+            button.classList.toggle("is-active", button.dataset.preset === nextPreset);
+          });
+        }
+
+        function applyPreset(presetKey, shouldAnnounce) {
+          var preset = PRESETS[presetKey];
+          if (!preset) {
+            return;
+          }
+
+          setActivePreset(presetKey);
+          writeOptions(preset);
+          refreshSnippets();
+
+          if (shouldAnnounce) {
+            var matchedButton = presetButtons.find(function (button) {
+              return button.dataset.preset === presetKey;
+            });
+            setStatus("已切换到 " + (matchedButton ? matchedButton.textContent.trim() : presetKey) + "。");
+          }
+        }
+
+        function createOptionsCode(options) {
+          return JSON.stringify(options, null, 2);
+        }
+
+        function createConsoleSnippet(options) {
+          var optionsCode = createOptionsCode(options).split("\n");
+          var lines = [
+            "(function () {",
+            "  var options = " + optionsCode[0],
+          ];
+
+          for (var index = 1; index < optionsCode.length; index += 1) {
+            lines.push("  " + optionsCode[index]);
+          }
+
+          lines.push(
+            "  window.__DESKPET_BROWSER_OPTIONS__ = Object.assign({}, window.__DESKPET_BROWSER_OPTIONS__, options);",
+            "  var existing = window.DeskPetBrowser;",
+            '  if (existing && typeof existing.toggle === "function") {',
+            "    existing.toggle(options);",
+            "    return;",
+            "  }",
+            "  var script = document.createElement(\"script\");",
+            "  script.src = " + JSON.stringify(loaderUrl) + ";",
+            "  script.async = true;",
+            "  document.head.appendChild(script);",
+            "})();",
+          );
+
+          return lines.join("\n");
+        }
+
+        function createBookmarklet(options) {
+          var optionsCode = JSON.stringify(options);
+          return [
+            "javascript:(function(){",
+            "var options=" + optionsCode + ";",
+            "window.__DESKPET_BROWSER_OPTIONS__=Object.assign({},window.__DESKPET_BROWSER_OPTIONS__,options);",
+            "var existing=window.DeskPetBrowser;",
+            'if(existing&&typeof existing.toggle==="function"){existing.toggle(options);return;}',
+            "var script=document.createElement(\"script\");",
+            "script.src=" + JSON.stringify(loaderUrl) + ";",
+            "script.async=true;",
+            "document.head.appendChild(script);",
+            "})();",
+          ].join("");
+        }
+
+        function createUserscript(options) {
+          var optionsCode = createOptionsCode(options).split("\n");
+          var lines = [
+            "// ==UserScript==",
+            "// @name         DeskPet Personal Companion",
+            "// @namespace    https://deskpet.local/",
+            "// @version      0.1.0",
+            "// @description  Inject your personal DeskPet widget into everyday websites.",
+            "// @author       DeskPet",
+            "// @match        *://*/*",
+            "// @grant        none",
+            "// @run-at       document-idle",
+            "// ==/UserScript==",
+            "",
+            "(function () {",
+            '  "use strict";',
+            "",
+            "  var loaderUrl = " + JSON.stringify(loaderUrl) + ";",
+            "  var personalOptions = " + optionsCode[0],
+          ];
+
+          for (var index = 1; index < optionsCode.length; index += 1) {
+            lines.push("  " + optionsCode[index]);
+          }
+
+          lines.push(
+            "",
+            "  function mountExisting() {",
+            '    if (!window.DeskPetBrowser || typeof window.DeskPetBrowser.mount !== "function") {',
+            "      return false;",
+            "    }",
+            "",
+            "    window.__DESKPET_BROWSER_OPTIONS__ = Object.assign(",
+            "      {},",
+            "      window.__DESKPET_BROWSER_OPTIONS__,",
+            "      personalOptions,",
+            "    );",
+            "    void window.DeskPetBrowser.mount(personalOptions);",
+            "    return true;",
+            "  }",
+            "",
+            "  if (mountExisting()) {",
+            "    return;",
+            "  }",
+            "",
+            "  window.__DESKPET_BROWSER_OPTIONS__ = Object.assign(",
+            "    {},",
+            "    window.__DESKPET_BROWSER_OPTIONS__,",
+            "    personalOptions,",
+            "  );",
+            "",
+            "  var script = document.createElement(\"script\");",
+            "  script.src = loaderUrl;",
+            "  script.async = true;",
+            "  document.head.appendChild(script);",
+            "})();",
+          );
+
+          return lines.join("\n");
+        }
+
+        function createConfigExport() {
+          return {
+            preset: activePreset,
+            options: readOptions(),
+            loaderUrl: loaderUrl,
+          };
+        }
+
+        function createFileBaseName() {
+          var safeName = (readOptions().name || "deskpet")
+            .toLowerCase()
+            .replace(/[^a-z0-9\u4e00-\u9fa5]+/gi, "-")
+            .replace(/^-+|-+$/g, "") || "deskpet";
+          return "deskpet-" + safeName;
+        }
+
+        function downloadFile(fileName, content, mimeType) {
+          var blob = new Blob([content], { type: mimeType });
+          var objectUrl = URL.createObjectURL(blob);
+          var anchor = document.createElement("a");
+          anchor.href = objectUrl;
+          anchor.download = fileName;
+          document.body.appendChild(anchor);
+          anchor.click();
+          anchor.remove();
+          window.setTimeout(function () {
+            URL.revokeObjectURL(objectUrl);
+          }, 1000);
+        }
+
+        function refreshSnippets() {
+          var options = readOptions();
+          consoleCode.textContent = createConsoleSnippet(options);
+          bookmarkletCode.textContent = createBookmarklet(options);
+          userscriptCode.textContent = createUserscript(options);
+          bookmarkName.textContent = "推荐名称：团子出没";
+          loaderUrlLabel.textContent = loaderUrl;
+          safeSaveConfig({
+            preset: activePreset,
+            options: options,
+          });
+        }
+
+        async function copy(text, successMessage, button) {
+          try {
+            await navigator.clipboard.writeText(text);
+            var previousText = button.textContent;
+            button.textContent = "已复制";
+            setStatus(successMessage);
+            window.setTimeout(function () {
+              button.textContent = previousText;
+            }, 1200);
+          } catch (error) {
+            console.error(error);
+            setStatus("复制失败，请手动选择文本。", "error");
+          }
+        }
+
+        async function ensurePreviewPet(options) {
+          window.__DESKPET_BROWSER_OPTIONS__ = Object.assign(
+            {},
+            window.__DESKPET_BROWSER_OPTIONS__,
+            options,
+          );
+
+          if (window.DeskPetBrowser && typeof window.DeskPetBrowser.mount === "function") {
+            await window.DeskPetBrowser.mount(options);
+            return;
+          }
+
+          await new Promise(function (resolve, reject) {
+            var script = document.createElement("script");
+            script.src = loaderUrl;
+            script.async = true;
+            script.onload = function () {
+              resolve();
+            };
+            script.onerror = function () {
+              reject(new Error("browser-loader.js 加载失败"));
+            };
+            document.head.appendChild(script);
+          });
+        }
+
+        presetButtons.forEach(function (button) {
+          button.addEventListener("click", function () {
+            applyPreset(button.dataset.preset, true);
+          });
+        });
+
+        [nameInput, sizeInput, themeInput, mutedInput, messageInput].forEach(function (input) {
+          input.addEventListener("input", refreshSnippets);
+          input.addEventListener("change", refreshSnippets);
+        });
+
+        copyConsole.addEventListener("click", function () {
+          void copy(consoleCode.textContent, "控制台注入代码已复制。", copyConsole);
+        });
+
+        copyBookmarklet.addEventListener("click", function () {
+          void copy(bookmarkletCode.textContent, "书签脚本已复制。", copyBookmarklet);
+        });
+
+        copyUserscript.addEventListener("click", function () {
+          void copy(userscriptCode.textContent, "专属用户脚本已复制。", copyUserscript);
+        });
+
+        copyBookmarkName.addEventListener("click", function () {
+          void copy("团子出没", "推荐书签名称已复制。", copyBookmarkName);
+        });
+
+        copyLoaderUrl.addEventListener("click", function () {
+          void copy(loaderUrl, "加载地址已复制。", copyLoaderUrl);
+        });
+
+        previewButton.addEventListener("click", async function () {
+          try {
+            await ensurePreviewPet(readOptions());
+            setStatus("当前页已经按你的配置挂上团子了。");
+          } catch (error) {
+            console.error(error);
+            setStatus(error.message || "当前页预览失败。", "error");
+          }
+        });
+
+        removeButton.addEventListener("click", function () {
+          if (window.DeskPetBrowser && typeof window.DeskPetBrowser.remove === "function") {
+            window.DeskPetBrowser.remove();
+            setStatus("当前页团子已移除。");
+            return;
+          }
+
+          setStatus("当前页还没有挂上团子。", "error");
+        });
+
+        resetButton.addEventListener("click", function () {
+          applyPreset(activePreset, false);
+          setStatus("已恢复到当前预设。");
+        });
+
+        downloadBookmarkletButton.addEventListener("click", function () {
+          downloadFile(
+            createFileBaseName() + "-bookmarklet.txt",
+            bookmarkletCode.textContent,
+            "text/plain;charset=utf-8",
+          );
+          setStatus("书签脚本文件已下载。");
+        });
+
+        downloadConsoleButton.addEventListener("click", function () {
+          downloadFile(
+            createFileBaseName() + "-inject.js",
+            consoleCode.textContent,
+            "text/javascript;charset=utf-8",
+          );
+          setStatus("注入脚本文件已下载。");
+        });
+
+        downloadConfigButton.addEventListener("click", function () {
+          downloadFile(
+            createFileBaseName() + "-config.json",
+            JSON.stringify(createConfigExport(), null, 2),
+            "application/json;charset=utf-8",
+          );
+          setStatus("配置文件已下载。");
+        });
+
+        downloadUserscriptButton.addEventListener("click", function () {
+          downloadFile(
+            createFileBaseName() + ".user.js",
+            userscriptCode.textContent,
+            "text/javascript;charset=utf-8",
+          );
+          setStatus("专属用户脚本已下载。");
+        });
+
+        var savedConfig = safeLoadSavedConfig();
+        if (savedConfig && savedConfig.preset && PRESETS[savedConfig.preset]) {
+          setActivePreset(savedConfig.preset);
+          writeOptions(Object.assign({}, PRESETS[savedConfig.preset], savedConfig.options));
+        } else {
+          applyPreset("work", false);
+        }
+
+        refreshSnippets();
+        setStatus("浏览器注入代码已生成，可以直接复制或导出。");
+      })();
+    </script>
+  </body>
+</html>

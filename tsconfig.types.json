@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "declarationDir": "dist-lib",
+    "noEmit": false
+  },
+  "include": [
+    "src/index.ts",
+    "src/mountDeskPet.tsx",
+    "src/components/**/*.ts",
+    "src/components/**/*.tsx"
+  ]
+}

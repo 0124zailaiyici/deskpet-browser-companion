@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DeskPet Userscript Install</title>
+    <style>
+      :root {
+        font-family: "Trebuchet MS", "Microsoft YaHei", sans-serif;
+        color: #273041;
+        background:
+          radial-gradient(circle at 15% 16%, rgba(255, 205, 180, 0.26), transparent 24%),
+          radial-gradient(circle at 82% 24%, rgba(157, 219, 204, 0.22), transparent 26%),
+          linear-gradient(180deg, #fbfffc 0%, #edf7f4 100%);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 48px 28px 64px;
+      }
+
+      main {
+        max-width: 860px;
+      }
+
+      h1 {
+        margin: 0 0 14px;
+        font-size: 2.45rem;
+        line-height: 1.08;
+      }
+
+      p {
+        max-width: 760px;
+        margin: 0 0 16px;
+        color: #526173;
+        line-height: 1.75;
+      }
+
+      .grid {
+        display: grid;
+        gap: 18px;
+        margin-top: 28px;
+      }
+
+      .card {
+        padding: 20px;
+        border: 1px solid rgba(77, 132, 111, 0.16);
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.76);
+        box-shadow: 0 18px 44px rgba(64, 92, 80, 0.1);
+        backdrop-filter: blur(14px);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+
+      .card-title {
+        margin: 0;
+        color: #3d765f;
+        font-size: 1.15rem;
+        font-weight: 900;
+      }
+
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .button {
+        min-height: 38px;
+        border: 0;
+        border-radius: 999px;
+        padding: 0 16px;
+        background: #3d765f;
+        color: #fff;
+        font: inherit;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 12px 24px rgba(61, 118, 95, 0.22);
+      }
+
+      .button.secondary {
+        background: rgba(255, 255, 255, 0.78);
+        color: #3d765f;
+        box-shadow: inset 0 0 0 1px rgba(77, 132, 111, 0.2);
+      }
+
+      .button:focus-visible {
+        outline: 3px solid rgba(61, 118, 95, 0.26);
+        outline-offset: 3px;
+      }
+
+      code,
+      pre {
+        font-family: "Consolas", "SFMono-Regular", monospace;
+      }
+
+      pre {
+        margin: 0;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        border-radius: 18px;
+        padding: 14px;
+        background: rgba(31, 50, 45, 0.94);
+        color: #ecfff6;
+        line-height: 1.6;
+      }
+
+      .steps {
+        margin: 0;
+        padding-left: 20px;
+        color: #526173;
+        line-height: 1.8;
+      }
+
+      .mono-pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 34px;
+        max-width: 100%;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: rgba(61, 118, 95, 0.1);
+        color: #315847;
+        font-family: "Consolas", "SFMono-Regular", monospace;
+        font-size: 0.92rem;
+        word-break: break-all;
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        margin-top: 20px;
+        padding: 8px 12px;
+        border: 1px solid rgba(77, 132, 111, 0.18);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.72);
+        color: #42614f;
+        font-size: 0.92rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>用用户脚本挂团子</h1>
+      <p>
+        如果你不想每次都点书签，用户脚本会更稳。把这个脚本装进 Tampermonkey、ScriptCat 之类的扩展里，之后打开网页就会自动挂上团子。
+      </p>
+      <p>
+        这一版还是依赖本地静态服务，也就是 <code>http://localhost:3000</code> 要保持可访问，因为脚本会从那里加载真正的组件代码。
+      </p>
+
+      <section class="grid">
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">安装步骤</h2>
+          </div>
+          <ol class="steps">
+            <li>先安装一个用户脚本扩展，比如 Tampermonkey 或 ScriptCat。</li>
+            <li>打开下面的 `deskpet.user.js` 文件，复制整段内容。</li>
+            <li>在扩展里新建脚本，把默认内容替换成复制进去的内容并保存。</li>
+            <li>确保本地静态服务还在运行，然后打开任意网页测试。</li>
+            <li>如果暂时不想自动出现，直接在扩展里把这个脚本关闭即可。</li>
+          </ol>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">脚本文件</h2>
+            <div class="button-row">
+              <button id="copy-script" class="button secondary" type="button">复制脚本</button>
+              <button id="download-script" class="button" type="button">下载 .user.js</button>
+            </div>
+          </div>
+          <p>
+            当前用户脚本文件：
+            <span class="mono-pill">/examples/deskpet.user.js</span>
+          </p>
+          <pre><code id="script-code"></code></pre>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">适合什么时候用</h2>
+          </div>
+          <ol class="steps">
+            <li>想长期自己用，而且懒得每次点书签。</li>
+            <li>希望一打开网页就自动出现团子。</li>
+            <li>接受“本地 3000 服务要开着”这个前提。</li>
+          </ol>
+        </article>
+      </section>
+
+      <div id="status" class="status">正在准备用户脚本...</div>
+    </main>
+
+    <script>
+      (function () {
+        var scriptCode = document.getElementById("script-code");
+        var copyButton = document.getElementById("copy-script");
+        var downloadButton = document.getElementById("download-script");
+        var status = document.getElementById("status");
+
+        function setStatus(message) {
+          status.textContent = message;
+        }
+
+        async function loadScriptText() {
+          var response = await fetch("./deskpet.user.js", { cache: "no-store" });
+          if (!response.ok) {
+            throw new Error("读取 deskpet.user.js 失败");
+          }
+          return response.text();
+        }
+
+        function downloadFile(content) {
+          var blob = new Blob([content], { type: "text/javascript;charset=utf-8" });
+          var objectUrl = URL.createObjectURL(blob);
+          var anchor = document.createElement("a");
+          anchor.href = objectUrl;
+          anchor.download = "deskpet.user.js";
+          document.body.appendChild(anchor);
+          anchor.click();
+          anchor.remove();
+          window.setTimeout(function () {
+            URL.revokeObjectURL(objectUrl);
+          }, 1000);
+        }
+
+        loadScriptText()
+          .then(function (text) {
+            scriptCode.textContent = text;
+
+            copyButton.addEventListener("click", async function () {
+              await navigator.clipboard.writeText(text);
+              setStatus("用户脚本已复制。");
+            });
+
+            downloadButton.addEventListener("click", function () {
+              downloadFile(text);
+              setStatus("deskpet.user.js 已下载。");
+            });
+
+            setStatus("用户脚本已经准备好，可以直接复制或下载。");
+          })
+          .catch(function (error) {
+            console.error(error);
+            setStatus(error.message || "用户脚本准备失败。");
+          });
+      })();
+    </script>
+  </body>
+</html>

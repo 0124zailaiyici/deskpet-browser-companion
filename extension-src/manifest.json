@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "DeskPet Browser Companion",
+  "version": "0.1.0",
+  "description": "Inject your DeskPet companion into webpages.",
+  "permissions": ["storage", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "DeskPet"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "react.production.min.js",
+        "react-dom.production.min.js",
+        "deskpet.global.js",
+        "style.css",
+        "page/deskpet-extension-main.js"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

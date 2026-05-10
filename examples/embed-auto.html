@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DeskPet Auto Mount Demo</title>
+    <link rel="stylesheet" href="../dist-lib/style.css" />
+    <style>
+      :root {
+        font-family: "Trebuchet MS", "Microsoft YaHei", sans-serif;
+        color: #283040;
+        background:
+          linear-gradient(135deg, rgba(120, 205, 183, 0.18), transparent 34%),
+          linear-gradient(180deg, #fbfffc 0%, #eef7f1 100%);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 48px 28px;
+      }
+
+      main {
+        max-width: 720px;
+      }
+
+      h1 {
+        margin: 0 0 14px;
+        font-size: 2.3rem;
+        line-height: 1.1;
+      }
+
+      p {
+        max-width: 620px;
+        margin: 0 0 18px;
+        color: #526173;
+        line-height: 1.75;
+      }
+
+      code {
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: rgba(77, 132, 111, 0.12);
+      }
+
+      .snippet {
+        max-width: 660px;
+        margin: 24px 0 18px;
+        padding: 16px;
+        border: 1px solid rgba(77, 132, 111, 0.18);
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.76);
+        box-shadow: 0 18px 44px rgba(64, 92, 80, 0.1);
+        backdrop-filter: blur(14px);
+      }
+
+      .snippet-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+
+      .snippet-title {
+        margin: 0;
+        color: #3d765f;
+        font-weight: 900;
+      }
+
+      .snippet-copy {
+        min-height: 32px;
+        border: 0;
+        border-radius: 999px;
+        padding: 0 12px;
+        background: rgba(61, 118, 95, 0.12);
+        color: #3d765f;
+        font: inherit;
+        font-weight: 900;
+        box-shadow: inset 0 0 0 1px rgba(61, 118, 95, 0.14);
+        cursor: pointer;
+      }
+
+      .snippet-copy:focus-visible {
+        outline: 3px solid rgba(61, 118, 95, 0.26);
+        outline-offset: 3px;
+      }
+
+      pre {
+        margin: 0;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        border-radius: 16px;
+        padding: 14px;
+        background: rgba(31, 50, 45, 0.92);
+        color: #ecfff6;
+        line-height: 1.6;
+      }
+
+      pre code {
+        padding: 0;
+        background: transparent;
+        color: inherit;
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 8px 12px;
+        border: 1px solid rgba(77, 132, 111, 0.18);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.72);
+        color: #42614f;
+        font-size: 0.92rem;
+      }
+
+      .status[data-state="error"] {
+        border-color: rgba(180, 73, 54, 0.28);
+        color: #a14232;
+        background: rgba(255, 245, 241, 0.82);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>自动挂载团子</h1>
+      <p>
+        这个页面现在只保留最小接入方式。右下角的团子可以直接拖动，适合你拿来自己用，不再堆一排演示参数。
+      </p>
+      <p>
+        如果需要刷新后尽量回到上次位置，保留 <code>data-deskpet-storage-key</code> 就可以。
+      </p>
+
+      <div
+        data-deskpet
+        data-deskpet-name="小团"
+        data-deskpet-size="compact"
+        data-deskpet-theme="mint"
+        data-deskpet-message="今天也陪你写一点点。"
+        data-deskpet-storage-key="deskpet-demo-position"
+      ></div>
+
+      <section class="snippet" aria-label="自动挂载代码">
+        <div class="snippet-header">
+          <p class="snippet-title">复制这几行就够了</p>
+          <button id="copy-snippet" class="snippet-copy" type="button">复制代码</button>
+        </div>
+        <pre><code id="auto-snippet-code"></code></pre>
+      </section>
+
+      <div id="deskpet-status" class="status">正在检查自动挂载...</div>
+    </main>
+
+    <script src="../node_modules/react/umd/react.production.min.js"></script>
+    <script src="../node_modules/react-dom/umd/react-dom.production.min.js"></script>
+    <script>
+      window.process = window.process || { env: { NODE_ENV: "production" } };
+    </script>
+    <script src="../dist-lib/deskpet.global.js"></script>
+    <script>
+      (function () {
+        var status = document.getElementById("deskpet-status");
+        var snippetCode = document.getElementById("auto-snippet-code");
+        var copyButton = document.getElementById("copy-snippet");
+
+        var snippetText = [
+          '<link rel="stylesheet" href="./dist-lib/style.css" />',
+          '<div',
+          '  data-deskpet',
+          '  data-deskpet-name="小团"',
+          '  data-deskpet-size="compact"',
+          '  data-deskpet-theme="mint"',
+          '  data-deskpet-message="今天也陪你写一点点。"',
+          '  data-deskpet-storage-key="deskpet-demo-position"',
+          '></div>',
+          '<script src="./dist-lib/deskpet.global.js"></scr' + 'ipt>',
+          '<script>',
+          '  const pet = DeskPet.autoMountDeskPet();',
+          '</scr' + 'ipt>',
+        ].join("\n");
+
+        snippetCode.textContent = snippetText;
+
+        function setStatus(message, state) {
+          status.textContent = message;
+          status.dataset.state = state || "ready";
+        }
+
+        copyButton.addEventListener("click", async function () {
+          try {
+            await navigator.clipboard.writeText(snippetText);
+            copyButton.textContent = "已复制";
+            setStatus("接入代码已复制到剪贴板。");
+            window.setTimeout(function () {
+              copyButton.textContent = "复制代码";
+            }, 1200);
+          } catch (error) {
+            console.error(error);
+            setStatus("复制失败，请手动选择代码后复制。", "error");
+          }
+        });
+
+        try {
+          if (!window.DeskPet) {
+            throw new Error("window.DeskPet 未加载，请先运行 npm run build:lib。");
+          }
+
+          if (typeof window.DeskPet.mountDeskPet !== "function") {
+            throw new Error("当前 dist-lib 缺少 mountDeskPet，请重新运行 npm run build:lib。");
+          }
+
+          if (typeof window.DeskPet.autoMountDeskPet === "function") {
+            window.deskPet = window.DeskPet.autoMountDeskPet();
+            setStatus("已自动挂载：右下角团子可以直接拖动。");
+            return;
+          }
+
+          window.deskPet = window.DeskPet.mountDeskPet({
+            name: "小团",
+            size: "compact",
+            theme: "mint",
+            initialBubble: "今天也陪你写一点点。",
+            storageKey: "deskpet-demo-position",
+          });
+          setStatus("当前 dist-lib 还不支持 autoMountDeskPet，已降级为手动挂载。");
+        } catch (error) {
+          console.error(error);
+          setStatus(error.message || "自动挂载失败，请打开控制台查看错误。", "error");
+        }
+      })();
+    </script>
+  </body>
+</html>

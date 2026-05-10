@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DeskPet</title>
+    <style>
+      :root {
+        font-family: "Trebuchet MS", "Microsoft YaHei", sans-serif;
+        color: #243445;
+        background:
+          radial-gradient(circle at 18% 16%, rgba(255, 205, 180, 0.18), transparent 22%),
+          linear-gradient(180deg, #fbfffc 0%, #edf7f4 100%);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        width: 286px;
+        max-width: 286px;
+        padding: 14px;
+        overflow-x: hidden;
+      }
+
+      h1 {
+        margin: 0 0 10px;
+        font-size: 1.1rem;
+        line-height: 1.2;
+      }
+
+      p {
+        margin: 0 0 12px;
+        color: #5a6878;
+        font-size: 0.88rem;
+        line-height: 1.55;
+      }
+
+      .panel {
+        display: grid;
+        gap: 12px;
+        padding: 14px;
+        border: 1px solid rgba(77, 132, 111, 0.16);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.82);
+      }
+
+      .field {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .field-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      label {
+        color: #456152;
+        font-size: 0.88rem;
+        font-weight: 800;
+      }
+
+      input,
+      select {
+        width: 100%;
+        min-width: 0;
+        min-height: 36px;
+        border: 1px solid rgba(77, 132, 111, 0.22);
+        border-radius: 12px;
+        padding: 0 10px;
+        background: rgba(255, 255, 255, 0.92);
+        color: #243445;
+        font: inherit;
+      }
+
+      input[type="checkbox"] {
+        min-height: auto;
+        width: 16px;
+        height: 16px;
+      }
+
+      .toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .toggle span {
+        line-height: 1.3;
+      }
+
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      button {
+        min-height: 36px;
+        border: 0;
+        border-radius: 999px;
+        padding: 0 14px;
+        background: #3d765f;
+        color: #fff;
+        font: inherit;
+        font-weight: 900;
+        cursor: pointer;
+      }
+
+      button.secondary {
+        background: rgba(255, 255, 255, 0.82);
+        color: #3d765f;
+        box-shadow: inset 0 0 0 1px rgba(77, 132, 111, 0.2);
+      }
+
+      .status {
+        min-height: 20px;
+        color: #456152;
+        font-size: 0.84rem;
+        line-height: 1.45;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>DeskPet</h1>
+    <p>改完配置后先点“保存并应用”。如果当前页还是没跟着变，再点一次“强制重挂载”。</p>
+
+    <section class="panel">
+      <label class="toggle">
+        <input id="enabled" type="checkbox" checked />
+        <span>启用桌宠</span>
+      </label>
+
+      <label class="field">
+        <span>名字</span>
+        <input id="name" type="text" maxlength="6" />
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span>尺寸</span>
+          <select id="size">
+            <option value="compact">compact</option>
+            <option value="normal">normal</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>主题</span>
+          <select id="theme">
+            <option value="mint">mint</option>
+            <option value="peach">peach</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>声音</span>
+          <select id="muted">
+            <option value="false">有声音</option>
+            <option value="true">静音</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>开场白</span>
+        <input id="message" type="text" maxlength="24" />
+      </label>
+
+      <div class="button-row">
+        <button id="save" type="button">保存并应用</button>
+        <button id="remount" class="secondary" type="button">强制重挂载</button>
+        <button id="reset" class="secondary" type="button">恢复默认</button>
+      </div>
+
+      <div id="status" class="status"></div>
+    </section>
+
+    <script src="./popup.js"></script>
+  </body>
+</html>

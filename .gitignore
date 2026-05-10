@@ -1,0 +1,7 @@
+node_modules
+dist
+dist-lib
+extension-dist
+*.tsbuildinfo
+.vite
+.npm-cache

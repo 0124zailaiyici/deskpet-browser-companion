@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DeskPet Embed Example</title>
+    <link rel="stylesheet" href="../dist-lib/style.css" />
+    <style>
+      :root {
+        font-family: "Trebuchet MS", "Microsoft YaHei", sans-serif;
+        color: #2f3342;
+        background:
+          linear-gradient(135deg, rgba(145, 192, 255, 0.18), transparent 30%),
+          linear-gradient(180deg, #f7fbff 0%, #eef5f7 100%);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 48px 28px;
+      }
+
+      main {
+        max-width: 760px;
+      }
+
+      h1 {
+        margin: 0 0 14px;
+        font-size: 2.4rem;
+        line-height: 1.1;
+      }
+
+      p {
+        max-width: 620px;
+        margin: 0 0 18px;
+        color: #596174;
+        line-height: 1.75;
+      }
+
+      code {
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: rgba(83, 118, 148, 0.1);
+      }
+
+      .demo-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 22px 0 14px;
+      }
+
+      button {
+        min-height: 38px;
+        border: 0;
+        border-radius: 999px;
+        padding: 0 16px;
+        background: #3d6f9f;
+        color: #fff;
+        font: inherit;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 12px 24px rgba(61, 111, 159, 0.2);
+      }
+
+      button.secondary {
+        background: rgba(255, 255, 255, 0.78);
+        color: #3d6f9f;
+        box-shadow: inset 0 0 0 1px rgba(83, 118, 148, 0.22);
+      }
+
+      button:focus-visible {
+        outline: 3px solid rgba(61, 111, 159, 0.32);
+        outline-offset: 3px;
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 8px 12px;
+        border: 1px solid rgba(83, 118, 148, 0.16);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.72);
+        color: #435d76;
+        font-size: 0.92rem;
+      }
+
+      .status[data-state="error"] {
+        border-color: rgba(180, 73, 54, 0.28);
+        color: #a14232;
+        background: rgba(255, 245, 241, 0.82);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>外部页面嵌入示例</h1>
+      <p>
+        这个页面不使用 Vite 源码入口，而是直接加载 <code>dist-lib</code>
+        中的库产物、样式和本地 React UMD，用来验证组件包接入路径。
+      </p>
+      <p>
+        运行 <code>npm run build:lib</code> 后，可用静态服务器打开本页面。
+      </p>
+      <div id="deskpet-root"></div>
+      <div class="demo-actions" aria-label="桌宠生命周期演示">
+        <button id="compact-pet" type="button">更新为 compact</button>
+        <button id="normal-pet" class="secondary" type="button">恢复 normal</button>
+        <button id="unmount-pet" class="secondary" type="button">卸载</button>
+        <button id="mount-pet" class="secondary" type="button">重新挂载</button>
+      </div>
+      <div id="deskpet-status" class="status">正在检查嵌入挂载...</div>
+    </main>
+
+    <script src="../node_modules/react/umd/react.production.min.js"></script>
+    <script src="../node_modules/react-dom/umd/react-dom.production.min.js"></script>
+    <script>
+      window.process = window.process || { env: { NODE_ENV: "production" } };
+    </script>
+    <script src="../dist-lib/deskpet.global.js"></script>
+    <script>
+      (function () {
+        var mountedPet = null;
+        var status = document.getElementById("deskpet-status");
+        var compactButton = document.getElementById("compact-pet");
+        var normalButton = document.getElementById("normal-pet");
+        var unmountButton = document.getElementById("unmount-pet");
+        var mountButton = document.getElementById("mount-pet");
+
+        function setStatus(message, state) {
+          status.textContent = message;
+          status.dataset.state = state || "ready";
+        }
+
+        function ensureDeskPet() {
+          if (!window.DeskPet) {
+            throw new Error("window.DeskPet 未加载，请先运行 npm run build:lib。");
+          }
+
+          if (typeof window.DeskPet.mountDeskPet !== "function") {
+            throw new Error("当前 dist-lib 缺少 mountDeskPet，请重新运行 npm run build:lib。");
+          }
+        }
+
+        function mountPet() {
+          ensureDeskPet();
+
+          if (mountedPet) {
+            mountedPet.unmount();
+          }
+
+          mountedPet = window.DeskPet.mountDeskPet({
+            target: "#deskpet-root",
+            name: "团团",
+            size: "normal",
+          });
+          window.deskPet = mountedPet;
+          setStatus("嵌入挂载成功：团子兽已经挂载到 #deskpet-root。");
+        }
+
+        function updatePet(nextOptions, message) {
+          ensureDeskPet();
+
+          if (!mountedPet) {
+            mountPet();
+          }
+
+          if (mountedPet && typeof mountedPet.update === "function") {
+            mountedPet.update({
+              name: nextOptions.name,
+              size: nextOptions.size,
+              muted: nextOptions.muted,
+              defaultPosition: nextOptions.defaultPosition,
+            });
+            setStatus(message);
+            return;
+          }
+
+          mountedPet = window.DeskPet.mountDeskPet({
+            target: "#deskpet-root",
+            name: nextOptions.name,
+            size: nextOptions.size,
+            muted: nextOptions.muted,
+            defaultPosition: nextOptions.defaultPosition,
+          });
+          window.deskPet = mountedPet;
+          setStatus("当前 dist-lib 还不支持 update，已降级为重新挂载。");
+        }
+
+        compactButton.addEventListener("click", function () {
+          updatePet(
+            {
+              name: "小团",
+              size: "compact",
+              muted: true,
+              defaultPosition: {
+                x: window.innerWidth - 208 - 24,
+                y: window.innerHeight - 218 - 24,
+              },
+            },
+            "已更新为 compact：昵称、尺寸和静音参数已应用。",
+          );
+        });
+
+        normalButton.addEventListener("click", function () {
+          updatePet(
+            {
+              name: "团团",
+              size: "normal",
+              muted: false,
+              defaultPosition: {
+                x: window.innerWidth - 248 - 24,
+                y: window.innerHeight - 238 - 24,
+              },
+            },
+            "已恢复 normal：标准尺寸和声音参数已应用。",
+          );
+        });
+
+        unmountButton.addEventListener("click", function () {
+          if (mountedPet) {
+            mountedPet.unmount();
+            mountedPet = null;
+            window.deskPet = null;
+          }
+          setStatus("桌宠已卸载，可以点击重新挂载。");
+        });
+
+        mountButton.addEventListener("click", function () {
+          try {
+            mountPet();
+          } catch (error) {
+            console.error(error);
+            setStatus(error.message || "重新挂载失败，请打开控制台查看错误。", "error");
+          }
+        });
+
+        try {
+          mountPet();
+        } catch (error) {
+          console.error(error);
+          setStatus(error.message || "嵌入挂载失败，请打开控制台查看错误。", "error");
+        }
+      })();
+    </script>
+  </body>
+</html>
