@@ -2,6 +2,25 @@
   "name": "deskpet",
   "private": true,
   "version": "0.1.0",
+  "description": "A draggable browser desk pet with a lightweight page memory assistant for Chromium.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0124zailaiyici/deskpet-browser-companion.git"
+  },
+  "bugs": {
+    "url": "https://github.com/0124zailaiyici/deskpet-browser-companion/issues"
+  },
+  "homepage": "https://github.com/0124zailaiyici/deskpet-browser-companion#readme",
+  "keywords": [
+    "desk-pet",
+    "browser-extension",
+    "react",
+    "vite",
+    "widget",
+    "productivity",
+    "memory-assistant"
+  ],
   "type": "module",
   "main": "./dist-lib/deskpet.umd.cjs",
   "module": "./dist-lib/deskpet.js",

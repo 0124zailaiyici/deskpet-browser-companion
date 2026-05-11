@@ -7,6 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import "./DeskPetWidget.css";
+import { DeskPetMemoryPanel } from "./DeskPetMemoryPanel";
 import { DeskPetSprite } from "./DeskPetSprite";
 import {
   ANIMATION_LABELS,
@@ -19,6 +20,12 @@ import {
   PET_STAGE_LABELS,
   SLEEPY_AFTER_MS,
 } from "./deskPetData";
+import {
+  getDeskPetExtensionBridge,
+  type DeskPetMemorySaveInput,
+  type DeskPetMemoryScope,
+  type DeskPetMemorySyncState,
+} from "./deskPetExtensionBridge";
 import type {
   DeskPetWidgetProps,
   FoodType,
@@ -43,6 +50,25 @@ const IDLE_CUE_SPREAD_MS = 3_000;
 const IDLE_CUE_DURATION_MS = 1_100;
 const KEYBOARD_NUDGE_STEP = 12;
 const KEYBOARD_NUDGE_FAST_STEP = 32;
+const MEMORY_BUBBLE_DURATION_MS = 4_200;
+
+function parseReminderTime(value: string | null | undefined) {
+  if (!value) {
+    return null;
+  }
+
+  const time = new Date(value).getTime();
+  return Number.isFinite(time) ? time : null;
+}
+
+function truncateMemoryNote(note: string, limit = 26) {
+  const text = note.trim();
+  if (!text) {
+    return "";
+  }
+
+  return text.length > limit ? `${text.slice(0, limit)}…` : text;
+}
 
 class TinyPetSynth {
   private context: AudioContext | null = null;
@@ -185,6 +211,9 @@ export function DeskPetWidget({
   const blinkTimerRef = useRef<TimerId | null>(null);
   const effectTimerRef = useRef<TimerId | null>(null);
   const idleCueTimerRef = useRef<TimerId | null>(null);
+  const extensionBridgeRef = useRef(getDeskPetExtensionBridge());
+  const lastMemoryBubbleKeyRef = useRef<string | null>(null);
+  const localReminderShownKeysRef = useRef<Set<string>>(new Set());
   const [position, setPosition] = useState<Position | null>(null);
   const [mood, setMood] = useState<PetMood>(DEFAULT_MOOD);
   const [growth, setGrowth] = useState<PetGrowth>(DEFAULT_GROWTH);
@@ -194,11 +223,16 @@ export function DeskPetWidget({
   const [menuOpen, setMenuOpen] = useState(false);
   const [isMuted, setIsMuted] = useState(muted);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [memoryOpen, setMemoryOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
   const [activeFood, setActiveFood] = useState<(typeof FOOD_OPTIONS)[number] | null>(null);
   const [tapPulse, setTapPulse] = useState(0);
   const [idleCue, setIdleCue] = useState<PetIdleCue>("none");
   const [customName, setCustomName] = useState(() => normalizePetName(name));
+  const [memoryState, setMemoryState] = useState<DeskPetMemorySyncState | null>(() =>
+    extensionBridgeRef.current?.getState() ?? null,
+  );
+  const [memoryBusy, setMemoryBusy] = useState(false);
 
   const stage = getStageFromGrowth(growth);
   const petName = normalizePetName(customName);
@@ -212,6 +246,18 @@ export function DeskPetWidget({
       setBubble(initialBubble.trim());
     }
   }, [initialBubble]);
+
+  useEffect(() => {
+    const bridge = extensionBridgeRef.current;
+    if (!bridge) {
+      return;
+    }
+
+    setMemoryState(bridge.getState());
+    return bridge.subscribe((nextState) => {
+      setMemoryState(nextState);
+    });
+  }, []);
 
   const clearAnimationTimers = () => {
     animationTimersRef.current.forEach((timer) => window.clearTimeout(timer));
@@ -383,7 +429,7 @@ export function DeskPetWidget({
     if (clamped.x !== position.x || clamped.y !== position.y) {
       setPosition(clamped);
     }
-  }, [position, isCollapsed, detailsOpen, menuOpen, size]);
+  }, [position, isCollapsed, detailsOpen, memoryOpen, menuOpen, size]);
 
   useEffect(() => {
     if (!storageKey || position === null) {
@@ -401,7 +447,7 @@ export function DeskPetWidget({
     if (!isCollapsed) {
       nudgeExpandedIntoView();
     }
-  }, [isCollapsed, detailsOpen, menuOpen]);
+  }, [isCollapsed, detailsOpen, memoryOpen, menuOpen]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -443,6 +489,8 @@ export function DeskPetWidget({
         idleFor >= SLEEPY_AFTER_MS &&
         !isDragging &&
         !menuOpen &&
+        !detailsOpen &&
+        !memoryOpen &&
         animation !== "eat" &&
         animation !== "drag"
       ) {
@@ -451,12 +499,12 @@ export function DeskPetWidget({
     }, 1000);
 
     return () => window.clearInterval(sleepyWatch);
-  }, [animation, isDragging, menuOpen]);
+  }, [animation, detailsOpen, isDragging, memoryOpen, menuOpen]);
 
   useEffect(() => {
     clearIdleCueTimer();
 
-    if (animation !== "idle" || isDragging || menuOpen || detailsOpen) {
+    if (animation !== "idle" || isDragging || menuOpen || detailsOpen || memoryOpen) {
       setIdleCue("none");
       return;
     }
@@ -479,10 +527,10 @@ export function DeskPetWidget({
     );
 
     return () => clearIdleCueTimer();
-  }, [animation, detailsOpen, isCollapsed, isDragging, menuOpen, mood, stage]);
+  }, [animation, detailsOpen, isCollapsed, isDragging, memoryOpen, menuOpen, mood, stage]);
 
   useEffect(() => {
-    if (animation !== "idle" || isDragging || menuOpen) {
+    if (animation !== "idle" || isDragging || menuOpen || memoryOpen) {
       if (blinkTimerRef.current) {
         window.clearTimeout(blinkTimerRef.current);
         blinkTimerRef.current = null;
@@ -507,7 +555,79 @@ export function DeskPetWidget({
         blinkTimerRef.current = null;
       }
     };
-  }, [animation, isDragging, menuOpen]);
+  }, [animation, isDragging, memoryOpen, menuOpen]);
+
+  useEffect(() => {
+    if (!memoryState) {
+      return;
+    }
+
+    const { activeReminder, pageRecord, siteRecord } = memoryState;
+    let nextKey: string | null = null;
+    let nextBubble: string | null = null;
+
+    if (activeReminder) {
+      nextKey = `reminder:${activeReminder.recordId}:${activeReminder.triggeredAt}`;
+      nextBubble = activeReminder.message;
+    } else if (pageRecord?.note) {
+      nextKey = `page:${pageRecord.id}:${pageRecord.updatedAt}`;
+      nextBubble = `这页记着：${truncateMemoryNote(pageRecord.note)}`;
+    } else if (siteRecord?.note) {
+      nextKey = `site:${siteRecord.id}:${siteRecord.updatedAt}`;
+      nextBubble = `这个站点提醒你：${truncateMemoryNote(siteRecord.note)}`;
+    }
+
+    if (!nextKey || !nextBubble || lastMemoryBubbleKeyRef.current === nextKey) {
+      return;
+    }
+
+    lastMemoryBubbleKeyRef.current = nextKey;
+    setBubble(nextBubble, MEMORY_BUBBLE_DURATION_MS);
+  }, [memoryState]);
+
+  useEffect(() => {
+    if (!memoryState) {
+      return;
+    }
+
+    const evaluateDueReminder = () => {
+      const now = Date.now();
+      const candidates = [memoryState.pageRecord, memoryState.siteRecord].filter(Boolean);
+
+      for (const record of candidates) {
+        const reminderAt = parseReminderTime(record?.reminderAt);
+        const lastTriggeredAt = parseReminderTime(record?.lastTriggeredAt);
+        if (
+          !record ||
+          !record.reminderEnabled ||
+          reminderAt === null ||
+          reminderAt > now ||
+          (lastTriggeredAt !== null && lastTriggeredAt >= reminderAt)
+        ) {
+          continue;
+        }
+
+        const reminderKey = `${record.id}:${record.reminderAt}`;
+        if (localReminderShownKeysRef.current.has(reminderKey)) {
+          continue;
+        }
+
+        localReminderShownKeysRef.current.add(reminderKey);
+        lastMemoryBubbleKeyRef.current = `local-reminder:${reminderKey}`;
+        setBubble(
+          record.scope === "page"
+            ? `这页到点啦：${truncateMemoryNote(record.note) || "记得回来看看。"}`
+            : `这个站点到点啦：${truncateMemoryNote(record.note) || "记得回来看看。"}`,
+          MEMORY_BUBBLE_DURATION_MS,
+        );
+        break;
+      }
+    };
+
+    evaluateDueReminder();
+    const intervalId = window.setInterval(evaluateDueReminder, 5_000);
+    return () => window.clearInterval(intervalId);
+  }, [memoryState]);
 
   useEffect(() => {
     const closeMenuOnOutsidePress = (event: PointerEvent) => {
@@ -612,6 +732,7 @@ export function DeskPetWidget({
   const handleToggleMenu = async () => {
     await markInteraction();
     setIsCollapsed(false);
+    setMemoryOpen(false);
     setMenuOpen((current) => {
       const next = !current;
       if (next) {
@@ -658,13 +779,23 @@ export function DeskPetWidget({
     await markInteraction();
     setIsCollapsed(false);
     setMenuOpen(false);
+    setMemoryOpen(false);
     setDetailsOpen((current) => !current);
+  };
+
+  const handleToggleMemory = async () => {
+    await markInteraction();
+    setIsCollapsed(false);
+    setMenuOpen(false);
+    setDetailsOpen(false);
+    setMemoryOpen((current) => !current);
   };
 
   const handleToggleCollapsed = async () => {
     await markInteraction();
     setMenuOpen(false);
     setDetailsOpen(false);
+    setMemoryOpen(false);
     setIsCollapsed((current) => !current);
   };
 
@@ -709,14 +840,83 @@ export function DeskPetWidget({
   };
 
   const handleWidgetKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Escape" || (!menuOpen && !detailsOpen)) {
+    if (event.key !== "Escape" || (!menuOpen && !detailsOpen && !memoryOpen)) {
       return;
     }
 
     event.stopPropagation();
     setMenuOpen(false);
     setDetailsOpen(false);
+    setMemoryOpen(false);
   };
+
+  const syncMemoryState = async (
+    action: () => Promise<DeskPetMemorySyncState>,
+    successBubble: string,
+    fallbackBubble: string,
+  ) => {
+    const bridge = extensionBridgeRef.current;
+    if (!bridge) {
+      setBubble("这个模式下还没接上网页记忆。");
+      return;
+    }
+
+    setMemoryBusy(true);
+    try {
+      const nextState = await action();
+      setMemoryState(nextState);
+      setBubble(successBubble, MEMORY_BUBBLE_DURATION_MS);
+    } catch {
+      setBubble(fallbackBubble, MEMORY_BUBBLE_DURATION_MS);
+    } finally {
+      setMemoryBusy(false);
+    }
+  };
+
+  const handleSaveMemory = async (input: DeskPetMemorySaveInput) => {
+    const bridge = extensionBridgeRef.current;
+    if (!bridge) {
+      return;
+    }
+
+    await syncMemoryState(
+      () => bridge.saveRecord(input),
+      "记忆更新好了。",
+      "保存这条记忆时卡住了。",
+    );
+  };
+
+  const handleDeleteMemory = async (scope: DeskPetMemoryScope) => {
+    const bridge = extensionBridgeRef.current;
+    if (!bridge) {
+      return;
+    }
+
+    await syncMemoryState(
+      () => bridge.deleteRecord(scope),
+      "这条记忆已经帮你擦掉啦。",
+      "删除这条记忆时卡住了。",
+    );
+  };
+
+  const handleSnoozeMemory = async (scope: DeskPetMemoryScope, minutes = 30) => {
+    const bridge = extensionBridgeRef.current;
+    if (!bridge) {
+      return;
+    }
+
+    await syncMemoryState(
+      () => bridge.snoozeRecord(scope, minutes),
+      `提醒往后挪了${minutes}分钟。`,
+      "稍后提醒时出了点小状况。",
+    );
+  };
+
+  const hasMemoryFeature = Boolean(extensionBridgeRef.current);
+  const hasMemoryFlag =
+    Boolean(memoryState?.pageRecord) ||
+    Boolean(memoryState?.siteRecord) ||
+    Boolean(memoryState?.activeReminder);
 
   const moodPercent = (mood / 10) * 100;
   const growthPercent = (growth / 20) * 100;
@@ -743,6 +943,7 @@ export function DeskPetWidget({
     moodClassName,
     isCollapsed ? "desk-pet--collapsed" : "",
     detailsOpen ? "desk-pet--details-open" : "",
+    memoryOpen ? "desk-pet--memory-open" : "",
     className,
   ]
     .filter(Boolean)
@@ -837,6 +1038,22 @@ export function DeskPetWidget({
                 >
                   i
                 </button>
+                {hasMemoryFeature ? (
+                  <button
+                    type="button"
+                    className={`desk-pet__icon-button ${memoryOpen ? "is-active" : ""} ${
+                      hasMemoryFlag ? "has-memory" : ""
+                    }`}
+                    onClick={() => {
+                      void handleToggleMemory();
+                    }}
+                    aria-pressed={memoryOpen}
+                    aria-label="打开网页记忆"
+                    title="网页记忆"
+                  >
+                    📝
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   className={`desk-pet__icon-button ${menuOpen ? "is-active" : ""}`}
@@ -875,6 +1092,68 @@ export function DeskPetWidget({
                   -
                 </button>
               </div>
+            </div>
+
+            {menuOpen ? (
+              <div
+                className={`desk-pet__food-menu ${
+                  position.y > 170
+                    ? "desk-pet__food-menu--up"
+                    : "desk-pet__food-menu--down"
+                }`}
+                aria-label="喂食菜单"
+              >
+                {FOOD_OPTIONS.map((food) => (
+                  <button
+                    key={food.type}
+                    type="button"
+                    className="desk-pet__food-item"
+                    aria-label={`喂${food.label}`}
+                    onClick={() => {
+                      void handleFeed(food.type);
+                    }}
+                  >
+                    <span className="desk-pet__food-emoji">{food.emoji}</span>
+                    <span>{food.label}</span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+
+            <div className="desk-pet__pet-area">
+              {activeFood ? (
+                <div className="desk-pet__flying-food" aria-hidden="true">
+                  {activeFood.emoji}
+                </div>
+              ) : null}
+              <button
+                type="button"
+                className="desk-pet__pet-button"
+                onPointerDown={
+                  draggable
+                    ? (event) => {
+                        void handlePointerDown(event);
+                      }
+                    : undefined
+                }
+                onClick={() => {
+                  void handlePetButtonClick();
+                }}
+                onKeyDown={handlePetButtonKeyDown}
+                aria-label="和团子桌宠互动"
+                aria-keyshortcuts="ArrowUp ArrowRight ArrowDown ArrowLeft"
+                title={draggable ? "点我或拖我" : "点我互动"}
+              >
+                <div className="desk-pet__shadow" />
+                {tapPulse > 0 ? (
+                  <div key={`tap-${tapPulse}`} className="desk-pet__tap-burst">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                ) : null}
+                {renderPetSprite(false)}
+              </button>
             </div>
 
             {detailsOpen ? (
@@ -940,71 +1219,24 @@ export function DeskPetWidget({
               </div>
             ) : null}
 
-            {menuOpen ? (
-              <div
-                className={`desk-pet__food-menu ${
-                  position.y > 170
-                    ? "desk-pet__food-menu--up"
-                    : "desk-pet__food-menu--down"
-                }`}
-                aria-label="喂食菜单"
-              >
-                {FOOD_OPTIONS.map((food) => (
-                  <button
-                    key={food.type}
-                    type="button"
-                    className="desk-pet__food-item"
-                    aria-label={`喂${food.label}`}
-                    onClick={() => {
-                      void handleFeed(food.type);
-                    }}
-                  >
-                    <span className="desk-pet__food-emoji">{food.emoji}</span>
-                    <span>{food.label}</span>
-                  </button>
-                ))}
-              </div>
+            {memoryOpen && memoryState ? (
+              <DeskPetMemoryPanel
+                size={size}
+                memoryState={memoryState}
+                busy={memoryBusy}
+                onSave={handleSaveMemory}
+                onDelete={handleDeleteMemory}
+                onSnooze={handleSnoozeMemory}
+              />
             ) : null}
 
-            <div className="desk-pet__pet-area">
-              {activeFood ? (
-                <div className="desk-pet__flying-food" aria-hidden="true">
-                  {activeFood.emoji}
-                </div>
-              ) : null}
-              <button
-                type="button"
-                className="desk-pet__pet-button"
-                onPointerDown={
-                  draggable
-                    ? (event) => {
-                        void handlePointerDown(event);
-                      }
-                    : undefined
-                }
-                onClick={() => {
-                  void handlePetButtonClick();
-                }}
-                onKeyDown={handlePetButtonKeyDown}
-                aria-label="和团子桌宠互动"
-                aria-keyshortcuts="ArrowUp ArrowRight ArrowDown ArrowLeft"
-                title={draggable ? "点我或拖我" : "点我互动"}
-              >
-                <div className="desk-pet__shadow" />
-                {tapPulse > 0 ? (
-                  <div key={`tap-${tapPulse}`} className="desk-pet__tap-burst">
-                    <span />
-                    <span />
-                    <span />
-                  </div>
-                ) : null}
-                {renderPetSprite(false)}
-              </button>
-            </div>
-
-            {detailsOpen ? (
+            {detailsOpen || memoryOpen ? (
               <div className="desk-pet__hint">
-                {draggable ? "拖它换窝点，点餐喂它长大。" : "点餐喂它长大，先让它陪你待着。"}
+                {memoryOpen
+                  ? "这页和这个站点都能记一笔，提醒也会跟着你。"
+                  : draggable
+                    ? "拖它换窝点，点餐喂它长大。"
+                    : "点餐喂它长大，先让它陪你待着。"}
               </div>
             ) : null}
           </>

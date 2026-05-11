@@ -10,8 +10,10 @@ const requiredFiles = [
   "node_modules/react-dom/umd/react-dom.production.min.js",
   "extension-src/manifest.json",
   "extension-src/content.js",
+  "extension-src/background.js",
   "extension-src/popup.html",
   "extension-src/popup.js",
+  "extension-src/page/deskpet-memory-bridge.js",
   "extension-src/page/deskpet-extension-main.js",
 ];
 
@@ -29,8 +31,10 @@ mkdirSync(join(outDir, "page"), { recursive: true });
 const copies = [
   ["extension-src/manifest.json", "manifest.json"],
   ["extension-src/content.js", "content.js"],
+  ["extension-src/background.js", "background.js"],
   ["extension-src/popup.html", "popup.html"],
   ["extension-src/popup.js", "popup.js"],
+  ["extension-src/page/deskpet-memory-bridge.js", "page/deskpet-memory-bridge.js"],
   ["extension-src/page/deskpet-extension-main.js", "page/deskpet-extension-main.js"],
   ["dist-lib/deskpet.global.js", "deskpet.global.js"],
   ["dist-lib/style.css", "style.css"],
@@ -54,6 +58,7 @@ Load this folder as an unpacked extension in a Chromium browser.
 4. Select this folder: ${outDir}
 
 The popup lets you edit the DeskPet name, size, theme, mute state, and opening line.
+The in-page pet now also supports page notes, site notes, reminders, and browser notifications.
 `;
 
 writeFileSync(join(outDir, "README.txt"), readme, "utf8");

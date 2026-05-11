@@ -24,8 +24,8 @@
       }
 
       body {
-        width: 286px;
-        max-width: 286px;
+        width: 300px;
+        max-width: 300px;
         padding: 14px;
         overflow-x: hidden;
       }
@@ -52,6 +52,41 @@
         background: rgba(255, 255, 255, 0.82);
       }
 
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .tab-button {
+        min-height: 34px;
+        border: 0;
+        border-radius: 12px;
+        padding: 0 10px;
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: inset 0 0 0 1px rgba(77, 132, 111, 0.18);
+        color: #3d765f;
+        font: inherit;
+        font-size: 0.78rem;
+        font-weight: 900;
+        cursor: pointer;
+      }
+
+      .tab-button.is-active {
+        background: #3d765f;
+        color: #fff;
+        box-shadow: none;
+      }
+
+      .tab-panel {
+        display: none;
+        gap: 12px;
+      }
+
+      .tab-panel.is-active {
+        display: grid;
+      }
+
       .field {
         display: grid;
         gap: 6px;
@@ -60,7 +95,6 @@
 
       .field-row {
         display: grid;
-        grid-template-columns: 1fr;
         gap: 12px;
       }
 
@@ -71,7 +105,8 @@
       }
 
       input,
-      select {
+      select,
+      textarea {
         width: 100%;
         min-width: 0;
         min-height: 36px;
@@ -81,6 +116,13 @@
         background: rgba(255, 255, 255, 0.92);
         color: #243445;
         font: inherit;
+      }
+
+      textarea {
+        min-height: 88px;
+        padding: 10px;
+        resize: vertical;
+        line-height: 1.45;
       }
 
       input[type="checkbox"] {
@@ -102,6 +144,12 @@
       .button-row {
         display: flex;
         flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .compact-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
       }
 
@@ -129,57 +177,357 @@
         font-size: 0.84rem;
         line-height: 1.45;
       }
+
+      .helper {
+        color: #5a6878;
+        font-size: 0.78rem;
+        line-height: 1.45;
+      }
+
+      .memory-card {
+        display: grid;
+        gap: 10px;
+        padding: 12px;
+        border-radius: 16px;
+        background: rgba(245, 252, 249, 0.95);
+        border: 1px solid rgba(77, 132, 111, 0.14);
+      }
+
+      .memory-card h2 {
+        margin: 0;
+        font-size: 0.96rem;
+        line-height: 1.2;
+        color: #335247;
+      }
+
+      .memory-stack {
+        display: grid;
+        gap: 8px;
+      }
+
+      .memory-item {
+        display: grid;
+        gap: 4px;
+        padding: 10px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: inset 0 0 0 1px rgba(77, 132, 111, 0.12);
+      }
+
+      .memory-label {
+        color: #456152;
+        font-size: 0.76rem;
+        font-weight: 800;
+      }
+
+      .memory-note {
+        color: #243445;
+        font-size: 0.84rem;
+        line-height: 1.45;
+        word-break: break-word;
+      }
+
+      .memory-meta {
+        color: #5a6878;
+        font-size: 0.76rem;
+        line-height: 1.4;
+      }
+
+      .memory-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .memory-actions button {
+        min-height: 28px;
+        padding: 0 10px;
+        font-size: 0.74rem;
+      }
+
+      .memory-empty {
+        color: #5a6878;
+        font-size: 0.82rem;
+        line-height: 1.45;
+      }
+
+      .vault-list {
+        display: grid;
+        gap: 8px;
+        max-height: 280px;
+        overflow: auto;
+      }
+
+      .vault-group {
+        display: grid;
+        gap: 8px;
+        padding: 10px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.84);
+        box-shadow: inset 0 0 0 1px rgba(77, 132, 111, 0.12);
+      }
+
+      .vault-group-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .vault-group-title {
+        color: #335247;
+        font-size: 0.82rem;
+        font-weight: 800;
+        line-height: 1.4;
+        word-break: break-word;
+      }
+
+      .vault-group-meta {
+        color: #5a6878;
+        font-size: 0.74rem;
+        line-height: 1.4;
+      }
+
+      .vault-group-toggle {
+        min-height: 24px;
+        padding: 0 10px;
+        font-size: 0.72rem;
+      }
+
+      .vault-group-items {
+        display: grid;
+        gap: 8px;
+      }
+
+      .vault-item {
+        display: grid;
+        gap: 6px;
+        padding: 10px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: inset 0 0 0 1px rgba(77, 132, 111, 0.12);
+      }
+
+      .vault-topline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .vault-badge {
+        display: inline-flex;
+        align-items: center;
+        min-height: 22px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: rgba(61, 118, 95, 0.12);
+        color: #3d765f;
+        font-size: 0.72rem;
+        font-weight: 800;
+      }
+
+      .vault-host {
+        color: #5a6878;
+        font-size: 0.76rem;
+        line-height: 1.4;
+        word-break: break-word;
+      }
+
+      .vault-note {
+        color: #243445;
+        font-size: 0.84rem;
+        line-height: 1.45;
+        word-break: break-word;
+      }
+
+      .vault-meta {
+        color: #5a6878;
+        font-size: 0.74rem;
+        line-height: 1.4;
+      }
+
+      .editor-card {
+        display: none;
+      }
+
+      .editor-card.is-open {
+        display: grid;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
     </style>
   </head>
   <body>
     <h1>DeskPet</h1>
-    <p>改完配置后先点“保存并应用”。如果当前页还是没跟着变，再点一次“强制重挂载”。</p>
+    <p>保留现有能力，但把操作拆开，减少一屏堆满的感觉。</p>
 
     <section class="panel">
-      <label class="toggle">
-        <input id="enabled" type="checkbox" checked />
-        <span>启用桌宠</span>
-      </label>
-
-      <label class="field">
-        <span>名字</span>
-        <input id="name" type="text" maxlength="6" />
-      </label>
-
-      <div class="field-row">
-        <label class="field">
-          <span>尺寸</span>
-          <select id="size">
-            <option value="compact">compact</option>
-            <option value="normal">normal</option>
-          </select>
-        </label>
-        <label class="field">
-          <span>主题</span>
-          <select id="theme">
-            <option value="mint">mint</option>
-            <option value="peach">peach</option>
-          </select>
-        </label>
-        <label class="field">
-          <span>声音</span>
-          <select id="muted">
-            <option value="false">有声音</option>
-            <option value="true">静音</option>
-          </select>
-        </label>
+      <div class="tabs" role="tablist" aria-label="DeskPet 面板">
+        <button type="button" class="tab-button is-active" data-tab-target="current">当前页</button>
+        <button type="button" class="tab-button" data-tab-target="vault">总览</button>
+        <button type="button" class="tab-button" data-tab-target="settings">设置</button>
       </div>
 
-      <label class="field">
-        <span>开场白</span>
-        <input id="message" type="text" maxlength="24" />
-      </label>
+      <section id="tab-current" class="tab-panel is-active" data-tab-panel="current">
+        <section class="memory-card" aria-label="当前页记忆">
+          <h2>当前页记忆</h2>
+          <div id="memory-summary" class="memory-stack">
+            <div class="memory-empty">正在读取当前页面和站点记忆...</div>
+          </div>
+          <div class="memory-actions">
+            <button id="create-page-memory" class="secondary" type="button">新建当前页记忆</button>
+            <button id="create-site-memory" class="secondary" type="button">新建当前站点记忆</button>
+          </div>
+        </section>
+      </section>
 
-      <div class="button-row">
-        <button id="save" type="button">保存并应用</button>
-        <button id="remount" class="secondary" type="button">强制重挂载</button>
-        <button id="reset" class="secondary" type="button">恢复默认</button>
-      </div>
+      <section id="tab-vault" class="tab-panel" data-tab-panel="vault">
+        <section class="memory-card" aria-label="全部记忆总览">
+          <h2>全部记忆总览</h2>
+          <input id="memory-vault-search" type="text" placeholder="搜索备注、域名、URL" />
+          <div class="compact-row">
+            <select id="memory-vault-scope-filter">
+              <option value="all">全部类型</option>
+              <option value="page">只看页面</option>
+              <option value="site">只看站点</option>
+            </select>
+            <select id="memory-vault-reminder-filter">
+              <option value="all">全部提醒</option>
+              <option value="enabled">只看有提醒</option>
+              <option value="disabled">只看无提醒</option>
+            </select>
+          </div>
+          <select id="memory-vault-view-mode">
+            <option value="flat">平铺列表</option>
+            <option value="grouped">按站点分组</option>
+          </select>
+          <select id="memory-vault-sort">
+            <option value="updated-desc">按最近更新</option>
+            <option value="updated-asc">按最早更新</option>
+            <option value="reminder-desc">按最近提醒</option>
+            <option value="reminder-asc">按最早提醒</option>
+          </select>
+          <div id="memory-vault-list" class="vault-list">
+            <div class="memory-empty">正在读取全部记忆...</div>
+          </div>
+        </section>
+      </section>
+
+      <section id="tab-settings" class="tab-panel" data-tab-panel="settings">
+        <label class="toggle">
+          <input id="enabled" type="checkbox" checked />
+          <span>启用桌宠</span>
+        </label>
+
+        <label class="field">
+          <span>名字</span>
+          <input id="name" type="text" maxlength="6" />
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>尺寸</span>
+            <select id="size">
+              <option value="compact">compact</option>
+              <option value="normal">normal</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>主题</span>
+            <select id="theme">
+              <option value="mint">mint</option>
+              <option value="peach">peach</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>声音</span>
+            <select id="muted">
+              <option value="false">有声音</option>
+              <option value="true">静音</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>开场白</span>
+          <input id="message" type="text" maxlength="24" />
+        </label>
+
+        <label class="field">
+          <span>站点注入规则</span>
+          <select id="site-filter-mode">
+            <option value="all">全部站点都启用</option>
+            <option value="blocklist">排除以下站点</option>
+            <option value="allowlist">仅在以下站点启用</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>站点列表</span>
+          <textarea id="site-rules" placeholder="每行一个 host，例如：github.com"></textarea>
+          <div id="current-site-summary" class="helper">正在读取当前站点...</div>
+        </label>
+
+        <div class="button-row">
+          <button id="toggle-current-site" class="secondary" type="button">切换当前站点规则</button>
+        </div>
+
+        <div class="button-row">
+          <button id="save" type="button">保存并应用</button>
+          <button id="remount" class="secondary" type="button">强制重挂载</button>
+          <button id="reset" class="secondary" type="button">恢复默认</button>
+        </div>
+
+        <section class="memory-card" aria-label="数据工具">
+          <h2>数据工具</h2>
+          <div class="memory-actions">
+            <button id="export-memory" class="secondary" type="button">导出记忆</button>
+            <button id="import-memory" class="secondary" type="button">导入记忆</button>
+            <button id="clear-memory" class="secondary" type="button">清空记忆</button>
+          </div>
+          <input id="memory-file" class="sr-only" type="file" accept="application/json,.json" />
+        </section>
+      </section>
+
+      <section id="memory-record-editor" class="memory-card editor-card" aria-label="编辑记忆">
+        <h2>编辑记忆</h2>
+        <div id="memory-record-target" class="helper">未选择记录</div>
+        <label class="field">
+          <span>备注</span>
+          <textarea id="memory-record-note" placeholder="写点你以后会想看到的提醒"></textarea>
+        </label>
+        <label class="toggle">
+          <input id="memory-record-reminder-enabled" type="checkbox" />
+          <span>启用提醒</span>
+        </label>
+        <label class="field">
+          <span>提醒时间</span>
+          <input id="memory-record-reminder-at" type="datetime-local" />
+        </label>
+        <label class="field">
+          <span>提醒频率</span>
+          <select id="memory-record-frequency">
+            <option value="once">单次</option>
+            <option value="daily">每天</option>
+            <option value="weekly">每周</option>
+          </select>
+        </label>
+        <div class="button-row">
+          <button id="memory-record-save" type="button">保存修改</button>
+          <button id="memory-record-cancel" class="secondary" type="button">取消</button>
+        </div>
+      </section>
 
       <div id="status" class="status"></div>
     </section>

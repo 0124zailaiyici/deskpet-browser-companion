@@ -3,8 +3,11 @@
   "name": "DeskPet Browser Companion",
   "version": "0.1.0",
   "description": "Inject your DeskPet companion into webpages.",
-  "permissions": ["storage", "tabs"],
+  "permissions": ["storage", "tabs", "alarms", "notifications"],
   "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
     "default_popup": "popup.html",
     "default_title": "DeskPet"
@@ -23,6 +26,7 @@
         "react-dom.production.min.js",
         "deskpet.global.js",
         "style.css",
+        "page/deskpet-memory-bridge.js",
         "page/deskpet-extension-main.js"
       ],
       "matches": ["<all_urls>"]
